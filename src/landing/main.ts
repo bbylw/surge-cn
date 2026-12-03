@@ -1,4 +1,14 @@
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 import "../styles/landing.css";
+
+// Smooth scrolling. Lenis handles in-page anchors itself (offset matches the
+// fixed top bar) and falls back to instant scrolling when the user asks for
+// reduced motion.
+new Lenis({
+  autoRaf: true,
+  anchors: { offset: -80 },
+});
 
 // Intersection observer for reveal animations.
 const observer = new IntersectionObserver(
@@ -23,18 +33,5 @@ document.querySelectorAll<HTMLElement>(".spotlight-card").forEach((card) => {
     const rect = card.getBoundingClientRect();
     card.style.setProperty("--mouse-x", `${event.clientX - rect.left}px`);
     card.style.setProperty("--mouse-y", `${event.clientY - rect.top}px`);
-  });
-});
-
-// Smooth scroll for in-page anchors, offset for the fixed top bar.
-document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
-  anchor.addEventListener("click", (event) => {
-    const href = anchor.getAttribute("href");
-    if (!href || href === "#") return;
-    const target = document.querySelector(href);
-    if (!target) return;
-    event.preventDefault();
-    const top = target.getBoundingClientRect().top + window.scrollY - 80;
-    window.scrollTo({ top, behavior: "smooth" });
   });
 });

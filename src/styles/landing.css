@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Lenis drives the scroll itself, so native smooth scrolling must not compete. */
+html.lenis,
+html.lenis body {
+  scroll-behavior: auto;
+}
+
 @theme {
   --color-ink-950: #0f0f0e;
   --color-ink-900: #171716;

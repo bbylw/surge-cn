@@ -182,7 +182,7 @@ function renderPager(slug: string): string {
   return `<nav class="doc-pager">${previous ? link(previous, "上一页") : "<span></span>"}${next ? link(next, "下一页") : "<span></span>"}</nav>`;
 }
 
-export function renderDocPage(slug: string): string {
+export function renderDocPage(slug: string, scriptSrc = "/src/docs/client.ts"): string {
   const meta = readDocMeta(slug);
   const raw = fs.readFileSync(docFile(slug), "utf8");
   const { body } = parseFrontmatter(raw);
@@ -243,6 +243,7 @@ export function renderDocPage(slug: string): string {
   </main>
   ${toc}
 </div>
+<script type="module" src="${scriptSrc}"></script>
 </body>
 </html>`;
 }

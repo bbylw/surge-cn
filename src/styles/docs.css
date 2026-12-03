@@ -23,6 +23,17 @@ html {
   scroll-padding-top: calc(var(--topbar) + 24px);
 }
 
+/* Lenis drives the scroll itself, so native smooth scrolling must not compete. */
+html.lenis,
+html.lenis body {
+  height: auto;
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
 body {
   margin: 0;
   background: var(--bg);

@@ -48,13 +48,18 @@ export function docsPlugin(): Plugin {
         }
       });
     },
-    generateBundle() {
+    generateBundle(_options, bundle) {
+      // Point the pages at the hashed client bundle once Rollup has named it.
+      const client = Object.values(bundle).find(
+        (file) => file.type === "chunk" && file.name === "docsClient",
+      );
+      const scriptSrc = client ? `/${client.fileName}` : "/src/docs/client.ts";
       for (const slug of ["", ...ALL_SLUGS]) {
         if (!docExists(slug)) continue;
         this.emitFile({
           type: "asset",
           fileName: outFile(slug),
-          source: renderDocPage(slug),
+          source: renderDocPage(slug, scriptSrc),
         });
       }
     },
