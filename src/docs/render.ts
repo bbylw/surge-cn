@@ -272,7 +272,7 @@ export function renderDocPage(slug: string, scriptSrc = "/src/docs/client.ts"): 
   <nav class="doc-topnav">
     <a href="/">首页</a>
     <a href="/docs/" aria-current="page">文档</a>
-    <a href="https://surge.sh" target="_blank" rel="noopener noreferrer">surge.sh ↗</a>
+    <a href="https://surge.sh" target="_blank" rel="noopener noreferrer">surge.sh</a>
   </nav>
 </header>
 <div class="doc-shell">
