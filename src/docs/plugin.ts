@@ -1,6 +1,8 @@
+import fs from "node:fs";
 import type { Plugin, ViteDevServer } from "vite";
+import { SITE_URL } from "../site";
 import { ALL_SLUGS } from "./nav";
-import { docExists, renderDocPage } from "./render";
+import { docExists, docFilePath, renderDocPage } from "./render";
 
 function outFile(slug: string): string {
   return slug ? `docs/${slug}/index.html` : "docs/index.html";
@@ -11,6 +13,29 @@ function slugFromUrl(url: string): string {
   const rest = pathname.replace(/^\/docs\/?/, "").replace(/\/$/, "");
   if (pathname === "/docs/overview" || pathname === "/docs/overview/") return "";
   return rest;
+}
+
+function lastmod(file: string): string {
+  return fs.statSync(file).mtime.toISOString().slice(0, 10);
+}
+
+function renderSitemap(): string {
+  const entries = [
+    { loc: `${SITE_URL}/`, file: "index.html" },
+    ...[...new Set(["", ...ALL_SLUGS])]
+      .filter((slug) => docExists(slug))
+      .map((slug) => ({
+        loc: `${SITE_URL}${slug ? `/docs/${slug}/` : "/docs/"}`,
+        file: docFilePath(slug),
+      })),
+  ];
+  const urls = entries
+    .map(
+      (entry) =>
+        `  <url>\n    <loc>${entry.loc}</loc>\n    <lastmod>${lastmod(entry.file)}</lastmod>\n  </url>`,
+    )
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
 /**
@@ -29,6 +54,15 @@ export function docsPlugin(): Plugin {
 
         const slug = slugFromUrl(pathname);
         if (!docExists(slug)) return next();
+
+        // `/docs/overview/` is the same page as `/docs/`; keep one canonical URL.
+        if (slug === "" && pathname !== "/docs" && pathname !== "/docs/") {
+          res.statusCode = 301;
+          res.setHeader("Location", "/docs/");
+          res.end();
+          return;
+        }
+
         if (!pathname.endsWith("/") && !pathname.endsWith(".html")) {
           res.statusCode = 301;
           res.setHeader(
@@ -62,6 +96,7 @@ export function docsPlugin(): Plugin {
           source: renderDocPage(slug, scriptSrc),
         });
       }
+      this.emitFile({ type: "asset", fileName: "sitemap.xml", source: renderSitemap() });
     },
   };
 }

@@ -3,13 +3,44 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Surge — 静态网站发布</title>
+    <title>Surge 中文站 — 用一条命令发布静态网站</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta
+      name="description"
+      content="Surge 是面向前端开发者的静态网站发布工具：一条命令把网站部署到全球 CDN，免费自定义域名与自动 HTTPS，支持 CLI、API 与 CI/CD 集成。"
+    />
+    <link rel="canonical" href="https://surge.ndjp.net/" />
+    <meta name="theme-color" content="#0f0f0e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Surge 中文站" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="Surge 中文站 — 用一条命令发布静态网站" />
+    <meta
+      property="og:description"
+      content="一条命令把静态网站部署到全球 CDN。免费自定义域名、自动 HTTPS、CLI/API 与 CI/CD 集成。"
+    />
+    <meta property="og:url" content="https://surge.ndjp.net/" />
+    <meta property="og:image" content="https://surge.ndjp.net/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Surge 中文站 — 用一条命令发布静态网站" />
+    <meta
+      name="twitter:description"
+      content="一条命令把静态网站部署到全球 CDN。免费自定义域名、自动 HTTPS、CLI/API 与 CI/CD 集成。"
+    />
+    <meta name="twitter:image" content="https://surge.ndjp.net/og.png" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/space-grotesk-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/instrument-serif-latin-400-italic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <style>
       :root {
@@ -28,12 +59,15 @@
 
       html {
         scroll-behavior: smooth;
+        scroll-padding-top: 88px;
       }
 
       body {
         background: var(--bg);
         color: var(--text);
-        font-family: "Space Grotesk", sans-serif;
+        font-family:
+          "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+          sans-serif;
       }
 
       .grain::before {
@@ -161,14 +195,48 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
         .reveal,
         .stagger > * {
           opacity: 1 !important;
           transform: none !important;
           animation: none !important;
         }
+
+        .animate-marquee,
+        .animate-float,
+        .animate-pulse {
+          animation: none !important;
+        }
       }
     </style>
+    <noscript>
+      <style>
+        .reveal,
+        .stagger > * {
+          opacity: 1 !important;
+          transform: none !important;
+          animation: none !important;
+        }
+
+        [data-menu-toggle] {
+          display: none !important;
+        }
+
+        #mobile-menu {
+          display: block !important;
+        }
+
+        @media (min-width: 768px) {
+          #mobile-menu {
+            display: none !important;
+          }
+        }
+      </style>
+    </noscript>
     <script type="module" src="/src/landing/main.ts"></script>
   </head>
   <body class="grain relative min-h-[100dvh]">
@@ -185,7 +253,7 @@
           </div>
           <span class="font-display font-medium text-lg tracking-tight">surge</span>
         </a>
-        <nav class="hidden md:flex items-center gap-1">
+        <nav class="hidden md:flex items-center gap-1" aria-label="主导航">
           <a
             href="#features"
             class="px-4 py-2 text-sm text-ink-400 hover:text-ink-100 transition-colors"
@@ -211,6 +279,7 @@
           <a
             href="https://surge.sh"
             target="_blank"
+            rel="noopener noreferrer"
             class="hidden sm:inline-flex text-sm text-ink-400 hover:text-ink-100 transition-colors"
           >
             surge.sh ↗
@@ -221,7 +290,67 @@
           >
             开始使用
           </a>
+          <button
+            type="button"
+            data-menu-toggle
+            class="md:hidden inline-flex items-center justify-center w-10 h-10 -mr-2 text-ink-300 hover:text-ink-100 transition-colors"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            aria-label="打开菜单"
+          >
+            <svg
+              aria-hidden="true"
+              focusable="false"
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 7h16M4 12h16M4 17h16"
+              ></path>
+            </svg>
+          </button>
         </div>
+      </div>
+      <div
+        id="mobile-menu"
+        class="hidden md:hidden border-t border-white/[0.06] bg-ink-950/95 backdrop-blur-xl"
+      >
+        <nav class="max-w-[1400px] mx-auto px-6 py-4 grid gap-1" aria-label="移动端导航">
+          <a
+            href="#features"
+            class="px-3 py-2.5 text-sm text-ink-300 hover:text-ink-100 hover:bg-white/[0.04] rounded-md transition-colors"
+            >功能</a
+          >
+          <a
+            href="#quickstart"
+            class="px-3 py-2.5 text-sm text-ink-300 hover:text-ink-100 hover:bg-white/[0.04] rounded-md transition-colors"
+            >入门</a
+          >
+          <a
+            href="/docs/"
+            class="px-3 py-2.5 text-sm text-ink-300 hover:text-ink-100 hover:bg-white/[0.04] rounded-md transition-colors"
+            >文档</a
+          >
+          <a
+            href="#about"
+            class="px-3 py-2.5 text-sm text-ink-300 hover:text-ink-100 hover:bg-white/[0.04] rounded-md transition-colors"
+            >关于</a
+          >
+          <a
+            href="https://surge.sh"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-3 py-2.5 text-sm text-ink-300 hover:text-ink-100 hover:bg-white/[0.04] rounded-md transition-colors"
+            >surge.sh ↗</a
+          >
+        </nav>
       </div>
     </div>
 
@@ -239,7 +368,7 @@
                 class="inline-flex items-center gap-2 px-3 py-1.5 border border-white/10 rounded-full text-xs text-ink-400 font-medium"
               >
                 <span class="w-1.5 h-1.5 rounded-full bg-sage animate-pulse"></span>
-                v0.24 · 全球 10 个地区 · 1,400 万+ 部署
+                全球 10 个地区 · 1,400 万+ 部署 · 免费自定义域名
               </div>
             </div>
 
@@ -266,6 +395,8 @@
               >
                 立即开始
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   class="w-4 h-4 transition-transform group-hover:translate-x-0.5"
                   fill="none"
                   stroke="currentColor"
@@ -367,7 +498,13 @@
 
                   <div class="pl-5 pt-1">
                     <div class="inline-flex items-center gap-2 text-sage">
-                      <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                      <svg
+                        aria-hidden="true"
+                        focusable="false"
+                        class="w-3.5 h-3.5"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
                         <path
                           fill-rule="evenodd"
                           d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
@@ -389,6 +526,8 @@
             >
               <div class="w-8 h-8 bg-accent/10 rounded-lg flex items-center justify-center">
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   class="w-4 h-4 text-accent"
                   fill="none"
                   stroke="currentColor"
@@ -433,7 +572,7 @@
           <span>智能缓存</span>
           <span class="text-accent/50">✦</span>
         </div>
-        <div class="flex items-center gap-12 px-6 text-ink-500 text-sm">
+        <div class="flex items-center gap-12 px-6 text-ink-500 text-sm" aria-hidden="true">
           <span>静态网站托管</span>
           <span class="text-accent/50">✦</span>
           <span>全球 CDN</span>
@@ -481,6 +620,8 @@
             <div class="flex items-start justify-between mb-8">
               <div class="w-12 h-12 bg-accent/10 rounded-xl flex items-center justify-center">
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   class="w-6 h-6 text-accent"
                   fill="none"
                   stroke="currentColor"
@@ -504,7 +645,14 @@
               class="flex items-center gap-2 text-sm text-accent group-hover:gap-3 transition-all"
             >
               <span>了解更多</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -522,6 +670,8 @@
             <div class="flex items-start justify-between mb-6">
               <div class="w-10 h-10 bg-sage/10 rounded-lg flex items-center justify-center">
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   class="w-5 h-5 text-sage"
                   fill="none"
                   stroke="currentColor"
@@ -576,6 +726,8 @@
             <div class="flex items-start justify-between mb-6">
               <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center">
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   class="w-5 h-5 text-accent"
                   fill="none"
                   stroke="currentColor"
@@ -602,6 +754,8 @@
             <div class="flex items-start justify-between mb-6">
               <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center">
                 <svg
+                  aria-hidden="true"
+                  focusable="false"
                   class="w-5 h-5 text-accent"
                   fill="none"
                   stroke="currentColor"
@@ -681,6 +835,7 @@
                     <a
                       href="https://nodejs.org"
                       target="_blank"
+                      rel="noopener noreferrer"
                       class="text-accent hover:underline underline-offset-2"
                       >Node.js</a
                     >。 Surge 通过 npm 分发。
@@ -742,7 +897,14 @@
                 class="inline-flex items-center gap-2 text-accent hover:gap-3 transition-all font-medium"
               >
                 查看完整文档
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -761,6 +923,8 @@
                 <div class="flex items-center gap-3 mb-6">
                   <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center">
                     <svg
+                      aria-hidden="true"
+                      focusable="false"
                       class="w-5 h-5 text-accent"
                       fill="none"
                       stroke="currentColor"
@@ -885,11 +1049,13 @@
             <ul class="space-y-3">
               <li>
                 <a
-                  href="/docs/getting-started"
+                  href="/docs/getting-started/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
                 >
                   <span>Surge 入门指南</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -906,11 +1072,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/platform/custom-domains"
+                  href="/docs/platform/custom-domains/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
                 >
                   <span>添加自定义域名</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -927,11 +1095,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/cli/publishing"
+                  href="/docs/cli/publishing/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
                 >
                   <span>记住域名</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -948,11 +1118,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/cli/reference"
+                  href="/docs/cli/reference/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
                 >
                   <span>列出所有项目</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -969,11 +1141,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/cli/reference"
+                  href="/docs/cli/reference/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
                 >
                   <span>删除项目</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -990,11 +1164,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/cli/teams"
+                  href="/docs/cli/teams/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
                 >
                   <span>添加协作者</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1018,11 +1194,13 @@
             <ul class="space-y-3">
               <li>
                 <a
-                  href="/docs/platform/custom-404"
+                  href="/docs/platform/custom-404/"
                   class="flex items-center justify-between text-ink-200 hover:text-sage transition-colors group/link"
                 >
                   <span>自定义 404 页面</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1039,11 +1217,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/platform/spa-routing"
+                  href="/docs/platform/spa-routing/"
                   class="flex items-center justify-between text-ink-200 hover:text-sage transition-colors group/link"
                 >
                   <span>客户端路由 200 页面</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1060,11 +1240,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/cli/publishing"
+                  href="/docs/cli/publishing/"
                   class="flex items-center justify-between text-ink-200 hover:text-sage transition-colors group/link"
                 >
                   <span>忽略文件和目录</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1081,11 +1263,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/cli/domains"
+                  href="/docs/cli/domains/"
                   class="flex items-center justify-between text-ink-200 hover:text-sage transition-colors group/link"
                 >
                   <span>www 域名重定向</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1102,11 +1286,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/platform/redirects"
+                  href="/docs/platform/redirects/"
                   class="flex items-center justify-between text-ink-200 hover:text-sage transition-colors group/link"
                 >
                   <span>添加重定向规则</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1123,11 +1309,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/platform/custom-domains"
+                  href="/docs/platform/custom-domains/"
                   class="flex items-center justify-between text-ink-200 hover:text-sage transition-colors group/link"
                 >
                   <span>多个自定义域名</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1153,11 +1341,13 @@
             <ul class="space-y-3">
               <li>
                 <a
-                  href="/docs/platform/clean-urls"
+                  href="/docs/platform/clean-urls/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent-soft transition-colors group/link"
                 >
                   <span>简洁 URL</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1174,11 +1364,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/platform/cdn"
+                  href="/docs/platform/cdn/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent-soft transition-colors group/link"
                 >
                   <span>自动 Gzip 压缩</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1195,11 +1387,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/platform/ssl"
+                  href="/docs/platform/ssl/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent-soft transition-colors group/link"
                 >
                   <span>强制 HTTPS</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1216,11 +1410,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/cli/publishing"
+                  href="/docs/cli/publishing/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent-soft transition-colors group/link"
                 >
                   <span>增量发布</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1237,11 +1433,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/platform/cdn"
+                  href="/docs/platform/cdn/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent-soft transition-colors group/link"
                 >
                   <span>Lucid 智能缓存</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1258,11 +1456,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/platform/ssl"
+                  href="/docs/platform/ssl/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent-soft transition-colors group/link"
                 >
                   <span>自定义域名 SSL</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1279,11 +1479,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/platform/cors"
+                  href="/docs/platform/cors/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent-soft transition-colors group/link"
                 >
                   <span>跨域资源共享 CORS</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1311,11 +1513,13 @@
             <ul class="space-y-3">
               <li>
                 <a
-                  href="/docs/platform/plans"
+                  href="/docs/platform/plans/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
                 >
                   <span>升级 Surge Plus</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1332,11 +1536,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/platform/auth"
+                  href="/docs/platform/auth/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
                 >
                   <span>密码保护</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1353,11 +1559,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/guides/github-actions"
+                  href="/docs/guides/github-actions/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
                 >
                   <span>Git Hooks 持续部署</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1374,11 +1582,13 @@
               </li>
               <li>
                 <a
-                  href="/docs/guides/github-actions"
+                  href="/docs/guides/github-actions/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
                 >
                   <span>GitHub Actions</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1398,8 +1608,10 @@
                   href="/docs/guides/"
                   class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
                 >
-                  <span>部署 Jekyll 项目</span>
+                  <span>全部指南</span>
                   <svg
+                    aria-hidden="true"
+                    focusable="false"
                     class="w-4 h-4 opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 transition-all"
                     fill="none"
                     stroke="currentColor"
@@ -1463,10 +1675,18 @@
               <a
                 href="https://medium.com/surge-sh/introducing-surge-the-cdn-for-front-end-developers-b4a50a61bcfc"
                 target="_blank"
+                rel="noopener noreferrer"
                 class="inline-flex items-center gap-2 px-4 py-2 border border-white/10 hover:border-white/20 text-ink-200 text-sm rounded-md transition-colors"
               >
                 Medium 介绍
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  class="w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -1476,13 +1696,13 @@
                 </svg>
               </a>
               <a
-                href="/docs/platform/plans"
+                href="/docs/platform/plans/"
                 class="inline-flex items-center gap-2 px-4 py-2 border border-white/10 hover:border-white/20 text-ink-200 text-sm rounded-md transition-colors"
               >
                 为什么免费？
               </a>
               <a
-                href="/docs/platform/cdn"
+                href="/docs/platform/cdn/"
                 class="inline-flex items-center gap-2 px-4 py-2 border border-white/10 hover:border-white/20 text-ink-200 text-sm rounded-md transition-colors"
               >
                 关于 CDN
@@ -1518,6 +1738,8 @@
           >
             立即开始
             <svg
+              aria-hidden="true"
+              focusable="false"
               class="w-4 h-4 transition-transform group-hover:translate-x-0.5"
               fill="none"
               stroke="currentColor"
@@ -1534,6 +1756,7 @@
           <a
             href="https://surge.sh"
             target="_blank"
+            rel="noopener noreferrer"
             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 border border-white/10 hover:border-white/20 text-ink-200 font-medium rounded-md transition-colors"
           >
             访问 surge.sh
@@ -1569,7 +1792,7 @@
               </li>
               <li><a href="/docs/" class="hover:text-ink-200 transition-colors">文档</a></li>
               <li>
-                <a href="/docs/platform/plans" class="hover:text-ink-200 transition-colors"
+                <a href="/docs/platform/plans/" class="hover:text-ink-200 transition-colors"
                   >Surge Plus</a
                 >
               </li>
@@ -1581,7 +1804,7 @@
             <ul class="space-y-2.5 text-sm text-ink-500">
               <li><a href="/docs/" class="hover:text-ink-200 transition-colors">帮助中心</a></li>
               <li>
-                <a href="/docs/platform/cdn" class="hover:text-ink-200 transition-colors"
+                <a href="/docs/platform/cdn/" class="hover:text-ink-200 transition-colors"
                   >CDN 网络</a
                 >
               </li>
@@ -1589,6 +1812,7 @@
                 <a
                   href="https://medium.com/surge-sh"
                   target="_blank"
+                  rel="noopener noreferrer"
                   class="hover:text-ink-200 transition-colors"
                   >博客</a
                 >
@@ -1597,6 +1821,7 @@
                 <a
                   href="https://surge.sh/help/chat"
                   target="_blank"
+                  rel="noopener noreferrer"
                   class="hover:text-ink-200 transition-colors"
                   >在线客服</a
                 >
@@ -1611,6 +1836,7 @@
                 <a
                   href="https://twitter.com/surge_sh"
                   target="_blank"
+                  rel="noopener noreferrer"
                   class="hover:text-ink-200 transition-colors"
                   >Twitter / X</a
                 >
@@ -1619,6 +1845,7 @@
                 <a
                   href="https://github.com/sintaxi/surge"
                   target="_blank"
+                  rel="noopener noreferrer"
                   class="hover:text-ink-200 transition-colors"
                   >GitHub</a
                 >
@@ -1627,6 +1854,7 @@
                 <a
                   href="https://medium.com/surge-sh"
                   target="_blank"
+                  rel="noopener noreferrer"
                   class="hover:text-ink-200 transition-colors"
                   >Medium</a
                 >

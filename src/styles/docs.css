@@ -23,6 +23,12 @@ html {
   scroll-padding-top: calc(var(--topbar) + 24px);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 /* Lenis drives the scroll itself, so native smooth scrolling must not compete. */
 html.lenis,
 html.lenis body {
@@ -53,6 +59,12 @@ a {
 ::selection {
   background: rgba(224, 122, 95, 0.3);
   color: var(--text-strong);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* Top bar */
@@ -230,6 +242,11 @@ a {
   color: var(--accent-soft);
 }
 
+.doc-toc li a.is-active {
+  color: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
 .doc-toc .toc-level-3 a {
   padding-left: 26px;
   font-size: 12.5px;
@@ -391,6 +408,7 @@ a {
 }
 
 .markdown pre {
+  position: relative;
   margin: 0 0 22px;
   padding: 16px 18px;
   background: #121211;
@@ -438,6 +456,48 @@ a {
 
 .markdown table code {
   font-size: 0.82em;
+}
+
+/* Copy button, added to every <pre> by the docs client. */
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 8px;
+  font:
+    500 11px/1.4 "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  color: var(--muted);
+  background: rgba(23, 23, 22, 0.88);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.markdown pre:hover .copy-btn,
+.copy-btn:focus-visible {
+  opacity: 1;
+}
+
+.copy-btn:hover {
+  color: var(--text-strong);
+  border-color: rgba(224, 122, 95, 0.5);
+}
+
+.copy-btn.is-copied {
+  color: var(--sage);
+}
+
+@media (hover: none) {
+  .copy-btn {
+    opacity: 1;
+  }
 }
 
 /* Syntax highlighting (highlight.js classes) */
@@ -548,4 +608,19 @@ a {
   color: var(--muted);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .doc-pager {
+    flex-direction: column;
+  }
+
+  .pager-link {
+    min-width: 0;
+  }
+
+  .pager-next {
+    margin-left: 0;
+    text-align: left;
+  }
 }

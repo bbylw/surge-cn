@@ -5,10 +5,12 @@ import hljs from "highlight.js";
 import MarkdownIt from "markdown-it";
 import type { MarkdownIt as MarkdownItInstance, RendererRule, StateCore } from "markdown-it";
 import { ALL_SLUGS, NAV } from "./nav";
+import { SITE_URL } from "../site";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const DOCS_DIR = path.join(ROOT, "docs");
 const DOC_CSS = path.join(ROOT, "src/styles/docs.css");
+const FONTS_CSS = path.join(ROOT, "src/styles/fonts.css");
 
 export type DocMeta = {
   slug: string;
@@ -18,7 +20,7 @@ export type DocMeta = {
   source: string;
 };
 
-type Heading = { id: string; text: string };
+type Heading = { id: string; text: string; level: number };
 
 const md: MarkdownItInstance = new MarkdownIt({
   html: true,
@@ -54,17 +56,18 @@ function slugifyHeading(text: string): string {
 // Support `## 发布限制 {#publishing-limits}` so upstream anchors keep working.
 md.core.ruler.after("inline", "heading_ids", (state: StateCore) => {
   const tokens = state.tokens;
+  const headings = ((state.env as { headings?: Heading[] }).headings ??= []);
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
     if (token.type !== "heading_open") continue;
     const inline = tokens[i + 1];
     if (!inline || inline.type !== "inline") continue;
+    const children = inline.children as { type: string; content: string }[] | null;
     const match = /\s*\{#([A-Za-z0-9_-]+)\}\s*$/.exec(inline.content);
     let id: string;
     if (match) {
       id = match[1];
       inline.content = inline.content.slice(0, inline.content.length - match[0].length);
-      const children = inline.children as { type: string; content: string }[] | null;
       if (children) {
         for (let j = children.length - 1; j >= 0; j--) {
           if (children[j].type !== "text") continue;
@@ -78,6 +81,15 @@ md.core.ruler.after("inline", "heading_ids", (state: StateCore) => {
       id = slugifyHeading(inline.content);
     }
     token.attrSet("id", id);
+    const text = children?.length
+      ? children
+          .map((child) =>
+            child.type === "text" || child.type === "code_inline" ? child.content : "",
+          )
+          .join("")
+          .trim()
+      : inline.content.trim();
+    headings.push({ id, text, level: Number(token.tag.slice(1)) });
   }
 });
 
@@ -90,12 +102,25 @@ md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
   const token = tokens[idx];
   const href = String(token.attrGet("href") ?? "");
   const docsMatch = /^https?:\/\/surge\.sh\/docs(?:[/?#]|$)/.exec(href);
+  const localDocs = /^\/docs(?:[/?#]|$)/.test(href);
+
   if (docsMatch) {
     const rest = href.replace(/^https?:\/\/surge\.sh\/docs/, "");
     const [beforeHash, hash] = rest.split("#");
-    const cleaned = beforeHash.replace(/^\//, "").replace(/\/$/, "");
-    const target = cleaned ? `/docs/${cleaned}/` : "/docs/";
-    token.attrSet("href", hash ? `${target}#${hash}` : target);
+    if (/\.[A-Za-z0-9]+$/.test(beforeHash)) {
+      // Raw assets such as /docs/agents.md are not translated pages.
+      token.attrSet("target", "_blank");
+      token.attrSet("rel", "noopener noreferrer");
+    } else {
+      const cleaned = beforeHash.replace(/^\//, "").replace(/\/$/, "");
+      const target = cleaned ? `/docs/${cleaned}/` : "/docs/";
+      token.attrSet("href", hash ? `${target}#${hash}` : target);
+    }
+  } else if (localDocs) {
+    const [beforeHash, hash] = href.split("#");
+    if (!beforeHash.endsWith("/") && !/\.[A-Za-z0-9]+$/.test(beforeHash)) {
+      token.attrSet("href", `${beforeHash}/${hash ? `#${hash}` : ""}`);
+    }
   } else if (/^https?:\/\//.test(href)) {
     token.attrSet("target", "_blank");
     token.attrSet("rel", "noopener noreferrer");
@@ -146,6 +171,10 @@ export function docExists(slug: string): boolean {
   return fs.existsSync(docFile(slug));
 }
 
+export function docFilePath(slug: string): string {
+  return docFile(slug);
+}
+
 function href(slug: string): string {
   return slug ? `/docs/${slug}/` : "/docs/";
 }
@@ -166,7 +195,12 @@ function renderSidebar(active: string): string {
 }
 
 function escapeHtml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function renderPager(slug: string): string {
@@ -187,28 +221,26 @@ export function renderDocPage(slug: string, scriptSrc = "/src/docs/client.ts"): 
   const raw = fs.readFileSync(docFile(slug), "utf8");
   const { body } = parseFrontmatter(raw);
 
-  const headings: Heading[] = [];
   const env: { headings?: Heading[] } = {};
   const bodyHtml = md.render(body, env);
-
-  // Collect h2/h3 headings for the table of contents.
-  const headingPattern = /<h([23]) id="([^"]*)"[^>]*>(.*?)<\/h\1>/g;
-  let match: RegExpExecArray | null;
-  while ((match = headingPattern.exec(bodyHtml))) {
-    headings.push({ id: match[2], text: match[3].replace(/<[^>]+>/g, "") });
-  }
+  const headings = (env.headings ?? []).filter(
+    (heading) => heading.level === 2 || heading.level === 3,
+  );
 
   const toc =
     headings.length > 1
-      ? `<aside class="doc-toc"><div class="doc-toc-title">本页目录</div><ul>${headings
+      ? `<aside class="doc-toc" aria-label="本页目录"><div class="doc-toc-title">本页目录</div><ul>${headings
           .map(
             (heading) =>
-              `<li class="toc-level-${bodyHtml.includes(`<h3 id="${heading.id}"`) ? "3" : "2"}"><a href="#${heading.id}">${escapeHtml(heading.text)}</a></li>`,
+              `<li class="toc-level-${heading.level}"><a href="#${heading.id}">${escapeHtml(heading.text)}</a></li>`,
           )
           .join("")}</ul></aside>`
       : "";
 
-  const css = fs.readFileSync(DOC_CSS, "utf8");
+  const css = fs.readFileSync(FONTS_CSS, "utf8") + fs.readFileSync(DOC_CSS, "utf8");
+  const canonical = `${SITE_URL}${href(slug)}`;
+  const pageTitle = slug ? `${meta.title} · Surge 中文文档` : "Surge 中文文档";
+  const description = meta.description || "Surge 中文文档：把静态网站发布到 Surge 所需的一切。";
 
   return `<!doctype html>
 <html lang="zh-CN">
@@ -216,11 +248,22 @@ export function renderDocPage(slug: string, scriptSrc = "/src/docs/client.ts"): 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>${escapeHtml(meta.title)} · Surge 中文文档</title>
-<meta name="description" content="${escapeHtml(meta.description)}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>${escapeHtml(pageTitle)}</title>
+<meta name="description" content="${escapeHtml(description)}">
+<meta name="theme-color" content="#0f0f0e">
+<link rel="canonical" href="${canonical}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Surge 中文站">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="${escapeHtml(pageTitle)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:image" content="${SITE_URL}/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(pageTitle)}">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:image" content="${SITE_URL}/og.png">
+<link rel="preload" href="/fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>${css}</style>
 </head>
 <body>
@@ -233,7 +276,7 @@ export function renderDocPage(slug: string, scriptSrc = "/src/docs/client.ts"): 
   </nav>
 </header>
 <div class="doc-shell">
-  <aside class="doc-sidebar">${renderSidebar(slug)}</aside>
+  <aside class="doc-sidebar" aria-label="文档导航">${renderSidebar(slug)}</aside>
   <main class="doc-main">
     <article class="markdown">${bodyHtml}</article>
     ${renderPager(slug)}
