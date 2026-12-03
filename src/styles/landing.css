@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @theme {
   --color-ink-950: #0f0f0e;
@@ -19,9 +19,9 @@
   --color-sage: #81b29a;
   --color-sage-soft: #a3c9b6;
 
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-serif: 'Instrument Serif', serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-serif: "Instrument Serif", serif;
+  --font-mono: "JetBrains Mono", monospace;
 
   --tracking-tighter: -0.04em;
   --tracking-tight: -0.02em;

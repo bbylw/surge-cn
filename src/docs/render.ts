@@ -1,143 +1,153 @@
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import hljs from 'highlight.js'
-import MarkdownIt from 'markdown-it'
-import { ALL_SLUGS, NAV } from './nav'
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import hljs from "highlight.js";
+import MarkdownIt from "markdown-it";
+import type { MarkdownIt as MarkdownItInstance, RendererRule, StateCore } from "markdown-it";
+import { ALL_SLUGS, NAV } from "./nav";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const DOCS_DIR = path.join(ROOT, 'docs')
-const DOC_CSS = path.join(ROOT, 'src/styles/docs.css')
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const DOCS_DIR = path.join(ROOT, "docs");
+const DOC_CSS = path.join(ROOT, "src/styles/docs.css");
 
 export type DocMeta = {
-  slug: string
-  title: string
-  description: string
-  navTitle: string
-  source: string
-}
+  slug: string;
+  title: string;
+  description: string;
+  navTitle: string;
+  source: string;
+};
 
-type Heading = { id: string; text: string }
+type Heading = { id: string; text: string };
 
-const md = new MarkdownIt({
+const md: MarkdownItInstance = new MarkdownIt({
   html: true,
   linkify: true,
   typographer: false,
-  highlight(code, lang) {
+  highlight(code: string, lang: string) {
     if (lang && hljs.getLanguage(lang)) {
-      return `<pre class="hljs"><code class="language-${lang}">${hljs.highlight(code, { language: lang, ignoreIllegals: true }).value}</code></pre>`
+      return `<pre class="hljs"><code class="language-${lang}">${hljs.highlight(code, { language: lang, ignoreIllegals: true }).value}</code></pre>`;
     }
-    return `<pre class="hljs"><code>${md.utils.escapeHtml(code)}</code></pre>`
+    return `<pre class="hljs"><code>${escapeHtmlCode(code)}</code></pre>`;
   },
-})
+});
+
+/** Same escaping as `md.utils.escapeHtml`, without referring to `md` before it exists. */
+function escapeHtmlCode(code: string): string {
+  return code
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
 function slugifyHeading(text: string): string {
   return text
     .trim()
     .toLowerCase()
-    .replace(/[`*_~[\]()]/g, '')
-    .replace(/[^\p{L}\p{N}\s-]/gu, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
+    .replace(/[`*_~[\]()]/g, "")
+    .replace(/[^\p{L}\p{N}\s-]/gu, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
 }
 
 // Support `## 发布限制 {#publishing-limits}` so upstream anchors keep working.
-md.core.ruler.after('inline', 'heading_ids', (state) => {
-  const tokens = state.tokens
+md.core.ruler.after("inline", "heading_ids", (state: StateCore) => {
+  const tokens = state.tokens;
   for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i]
-    if (token.type !== 'heading_open') continue
-    const inline = tokens[i + 1]
-    if (!inline || inline.type !== 'inline') continue
-    const match = /\s*\{#([A-Za-z0-9_-]+)\}\s*$/.exec(inline.content)
-    let id: string
+    const token = tokens[i];
+    if (token.type !== "heading_open") continue;
+    const inline = tokens[i + 1];
+    if (!inline || inline.type !== "inline") continue;
+    const match = /\s*\{#([A-Za-z0-9_-]+)\}\s*$/.exec(inline.content);
+    let id: string;
     if (match) {
-      id = match[1]
-      inline.content = inline.content.slice(0, inline.content.length - match[0].length)
-      const children = inline.children as { type: string; content: string }[] | null
+      id = match[1];
+      inline.content = inline.content.slice(0, inline.content.length - match[0].length);
+      const children = inline.children as { type: string; content: string }[] | null;
       if (children) {
         for (let j = children.length - 1; j >= 0; j--) {
-          if (children[j].type !== 'text') continue
+          if (children[j].type !== "text") continue;
           if (children[j].content.endsWith(match[0])) {
-            children[j].content = children[j].content.slice(0, -match[0].length)
-            break
+            children[j].content = children[j].content.slice(0, -match[0].length);
+            break;
           }
         }
       }
     } else {
-      id = slugifyHeading(inline.content)
+      id = slugifyHeading(inline.content);
     }
-    token.attrSet('id', id)
+    token.attrSet("id", id);
   }
-})
+});
 
 // Point upstream doc links at the translated pages, and send other links out.
-const defaultLinkOpen =
+const defaultLinkOpen: RendererRule =
   md.renderer.rules.link_open ??
-  ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
+  ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
 
 md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
-  const token = tokens[idx]
-  const href = token.attrGet('href') ?? ''
-  const docsMatch = /^https?:\/\/surge\.sh\/docs(?:[/?#]|$)/.exec(href)
+  const token = tokens[idx];
+  const href = String(token.attrGet("href") ?? "");
+  const docsMatch = /^https?:\/\/surge\.sh\/docs(?:[/?#]|$)/.exec(href);
   if (docsMatch) {
-    const rest = href.replace(/^https?:\/\/surge\.sh\/docs/, '')
-    const [beforeHash, hash] = rest.split('#')
-    const cleaned = beforeHash.replace(/^\//, '').replace(/\/$/, '')
-    const target = cleaned ? `/docs/${cleaned}/` : '/docs/'
-    token.attrSet('href', hash ? `${target}#${hash}` : target)
+    const rest = href.replace(/^https?:\/\/surge\.sh\/docs/, "");
+    const [beforeHash, hash] = rest.split("#");
+    const cleaned = beforeHash.replace(/^\//, "").replace(/\/$/, "");
+    const target = cleaned ? `/docs/${cleaned}/` : "/docs/";
+    token.attrSet("href", hash ? `${target}#${hash}` : target);
   } else if (/^https?:\/\//.test(href)) {
-    token.attrSet('target', '_blank')
-    token.attrSet('rel', 'noopener noreferrer')
+    token.attrSet("target", "_blank");
+    token.attrSet("rel", "noopener noreferrer");
   }
-  return defaultLinkOpen(tokens, idx, options, env, self)
-}
+  return defaultLinkOpen(tokens, idx, options, env, self);
+};
 
 function parseFrontmatter(raw: string): { data: Record<string, string>; body: string } {
-  if (!raw.startsWith('---')) return { data: {}, body: raw }
-  const end = raw.indexOf('\n---', 3)
-  if (end === -1) return { data: {}, body: raw }
-  const head = raw.slice(3, end).trim()
-  const body = raw.slice(end + 4).replace(/^\s*\n/, '')
-  const data: Record<string, string> = {}
-  for (const line of head.split('\n')) {
-    const match = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(line.trim())
-    if (!match) continue
-    data[match[1]] = match[2].replace(/^['"]|['"]$/g, '')
+  if (!raw.startsWith("---")) return { data: {}, body: raw };
+  const end = raw.indexOf("\n---", 3);
+  if (end === -1) return { data: {}, body: raw };
+  const head = raw.slice(3, end).trim();
+  const body = raw.slice(end + 4).replace(/^\s*\n/, "");
+  const data: Record<string, string> = {};
+  for (const line of head.split("\n")) {
+    const match = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(line.trim());
+    if (!match) continue;
+    data[match[1]] = match[2].replace(/^['"]|['"]$/g, "");
   }
-  return { data, body }
+  return { data, body };
 }
 
 function docFile(slug: string): string {
-  if (!slug) return path.join(DOCS_DIR, 'overview.md')
-  return path.join(DOCS_DIR, `${slug.replace(/\//g, '__')}.md`)
+  if (!slug) return path.join(DOCS_DIR, "overview.md");
+  return path.join(DOCS_DIR, `${slug.replace(/\//g, "__")}.md`);
 }
 
-const metaCache = new Map<string, DocMeta>()
+const metaCache = new Map<string, DocMeta>();
 
 export function readDocMeta(slug: string): DocMeta {
-  const cached = metaCache.get(slug)
-  if (cached) return cached
-  const file = docFile(slug)
-  const raw = fs.readFileSync(file, 'utf8')
-  const { data } = parseFrontmatter(raw)
+  const cached = metaCache.get(slug);
+  if (cached) return cached;
+  const file = docFile(slug);
+  const raw = fs.readFileSync(file, "utf8");
+  const { data } = parseFrontmatter(raw);
   const meta: DocMeta = {
     slug,
-    title: data.title || slug || '文档',
-    description: data.description || '',
+    title: data.title || slug || "文档",
+    description: data.description || "",
     navTitle: data.nav || data.title || slug,
-    source: data.source || '',
-  }
-  metaCache.set(slug, meta)
-  return meta
+    source: data.source || "",
+  };
+  metaCache.set(slug, meta);
+  return meta;
 }
 
 export function docExists(slug: string): boolean {
-  return fs.existsSync(docFile(slug))
+  return fs.existsSync(docFile(slug));
 }
 
 function href(slug: string): string {
-  return slug ? `/docs/${slug}/` : '/docs/'
+  return slug ? `/docs/${slug}/` : "/docs/";
 }
 
 function renderSidebar(active: string): string {
@@ -145,47 +155,47 @@ function renderSidebar(active: string): string {
     const items = section.items
       .filter((slug) => docExists(slug))
       .map((slug) => {
-        const meta = readDocMeta(slug)
-        const current = slug === active ? ' aria-current="page" class="is-active"' : ''
-        return `<li><a href="${href(slug)}"${current}>${escapeHtml(meta.navTitle)}</a></li>`
+        const meta = readDocMeta(slug);
+        const current = slug === active ? ' aria-current="page" class="is-active"' : "";
+        return `<li><a href="${href(slug)}"${current}>${escapeHtml(meta.navTitle)}</a></li>`;
       })
-      .join('\n')
-    if (!items) return ''
-    return `<div class="doc-nav-group"><div class="doc-nav-title">${escapeHtml(section.title)}</div><ul>${items}</ul></div>`
-  }).join('\n')
+      .join("\n");
+    if (!items) return "";
+    return `<div class="doc-nav-group"><div class="doc-nav-title">${escapeHtml(section.title)}</div><ul>${items}</ul></div>`;
+  }).join("\n");
 }
 
 function escapeHtml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function renderPager(slug: string): string {
-  const order = ['', ...ALL_SLUGS].filter((item) => docExists(item))
-  const index = order.indexOf(slug)
-  if (index === -1) return ''
-  const previous = index > 0 ? order[index - 1] : null
-  const next = index < order.length - 1 ? order[index + 1] : null
-  const link = (target: string, label: '上一页' | '下一页') => {
-    const meta = readDocMeta(target)
-    return `<a class="pager-link pager-${label === '上一页' ? 'prev' : 'next'}" href="${href(target)}"><span class="pager-label">${label}</span><span class="pager-title">${escapeHtml(meta.navTitle)}</span></a>`
-  }
-  return `<nav class="doc-pager">${previous ? link(previous, '上一页') : '<span></span>'}${next ? link(next, '下一页') : '<span></span>'}</nav>`
+  const order = ["", ...ALL_SLUGS].filter((item) => docExists(item));
+  const index = order.indexOf(slug);
+  if (index === -1) return "";
+  const previous = index > 0 ? order[index - 1] : null;
+  const next = index < order.length - 1 ? order[index + 1] : null;
+  const link = (target: string, label: "上一页" | "下一页") => {
+    const meta = readDocMeta(target);
+    return `<a class="pager-link pager-${label === "上一页" ? "prev" : "next"}" href="${href(target)}"><span class="pager-label">${label}</span><span class="pager-title">${escapeHtml(meta.navTitle)}</span></a>`;
+  };
+  return `<nav class="doc-pager">${previous ? link(previous, "上一页") : "<span></span>"}${next ? link(next, "下一页") : "<span></span>"}</nav>`;
 }
 
 export function renderDocPage(slug: string): string {
-  const meta = readDocMeta(slug)
-  const raw = fs.readFileSync(docFile(slug), 'utf8')
-  const { body } = parseFrontmatter(raw)
+  const meta = readDocMeta(slug);
+  const raw = fs.readFileSync(docFile(slug), "utf8");
+  const { body } = parseFrontmatter(raw);
 
-  const headings: Heading[] = []
-  const env: { headings?: Heading[] } = {}
-  const bodyHtml = md.render(body, env)
+  const headings: Heading[] = [];
+  const env: { headings?: Heading[] } = {};
+  const bodyHtml = md.render(body, env);
 
   // Collect h2/h3 headings for the table of contents.
-  const headingPattern = /<h([23]) id="([^"]*)"[^>]*>(.*?)<\/h\1>/g
-  let match: RegExpExecArray | null
+  const headingPattern = /<h([23]) id="([^"]*)"[^>]*>(.*?)<\/h\1>/g;
+  let match: RegExpExecArray | null;
   while ((match = headingPattern.exec(bodyHtml))) {
-    headings.push({ id: match[2], text: match[3].replace(/<[^>]+>/g, '') })
+    headings.push({ id: match[2], text: match[3].replace(/<[^>]+>/g, "") });
   }
 
   const toc =
@@ -193,12 +203,12 @@ export function renderDocPage(slug: string): string {
       ? `<aside class="doc-toc"><div class="doc-toc-title">本页目录</div><ul>${headings
           .map(
             (heading) =>
-              `<li class="toc-level-${bodyHtml.includes(`<h3 id="${heading.id}"`) ? '3' : '2'}"><a href="#${heading.id}">${escapeHtml(heading.text)}</a></li>`,
+              `<li class="toc-level-${bodyHtml.includes(`<h3 id="${heading.id}"`) ? "3" : "2"}"><a href="#${heading.id}">${escapeHtml(heading.text)}</a></li>`,
           )
-          .join('')}</ul></aside>`
-      : ''
+          .join("")}</ul></aside>`
+      : "";
 
-  const css = fs.readFileSync(DOC_CSS, 'utf8')
+  const css = fs.readFileSync(DOC_CSS, "utf8");
 
   return `<!doctype html>
 <html lang="zh-CN">
@@ -227,11 +237,11 @@ export function renderDocPage(slug: string): string {
     <article class="markdown">${bodyHtml}</article>
     ${renderPager(slug)}
     <footer class="doc-footer">
-      ${meta.source ? `<p>本页译自 <a href="${escapeHtml(meta.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(meta.source)}</a>，原文以英文为准。</p>` : '<p>Surge 中文文档。</p>'}
+      ${meta.source ? `<p>本页译自 <a href="${escapeHtml(meta.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(meta.source)}</a>，原文以英文为准。</p>` : "<p>Surge 中文文档。</p>"}
     </footer>
   </main>
   ${toc}
 </div>
 </body>
-</html>`
+</html>`;
 }

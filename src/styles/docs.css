@@ -27,8 +27,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: 'Space Grotesk', -apple-system, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', sans-serif;
+  font-family:
+    "Space Grotesk", -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 16px;
   line-height: 1.75;
   -webkit-font-smoothing: antialiased;
@@ -91,11 +91,13 @@ a {
   padding: 6px 12px;
   border-radius: 7px;
   color: var(--muted);
-  transition: color 0.15s ease, background 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .doc-topnav a:hover,
-.doc-topnav a[aria-current='page'] {
+.doc-topnav a[aria-current="page"] {
   color: var(--text-strong);
   background: rgba(255, 255, 255, 0.04);
 }
@@ -157,7 +159,10 @@ a {
   border-radius: 7px;
   color: var(--muted);
   border-left: 2px solid transparent;
-  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .doc-sidebar li a:hover {
@@ -365,7 +370,7 @@ a {
 }
 
 .markdown code {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.86em;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--border);
@@ -494,7 +499,9 @@ a {
   padding: 14px 18px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
   min-width: 180px;
 }
 

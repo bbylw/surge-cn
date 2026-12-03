@@ -1,0 +1,5 @@
+# pnpm 11+ 默认要求依赖发布满 24 小时（minimumReleaseAge: 1440）。
+# vite-plus 及其平台二进制更新很勤，这里对它们豁免，其余依赖仍受保护。
+minimumReleaseAgeExclude:
+  - vite-plus
+  - "@voidzero-dev/*"

@@ -28,7 +28,7 @@ Surge 基于现代化的 API 优先架构构建，从一开始就设计为可编
 
 ### 本地开发
 
-本仓库是 Surge 中文站：落地页 + 完整中文文档，技术栈为 pnpm + Vite+（`vite-plus`）。
+本仓库是 Surge 中文站：落地页 + 完整中文文档，技术栈为 pnpm 12 + Vite+（`vite-plus`），需要 Node 26。
 
 ```sh
 pnpm install
@@ -46,13 +46,13 @@ pnpm build && surge ./dist surge.ndjp.net
 
 目录结构：
 
-| 路径 | 说明 |
-|------|------|
-| `index.html` | 落地页（Tailwind v4，入口 `src/landing/main.ts`） |
-| `src/styles/` | 落地页与文档的样式 |
-| `docs/*.md` | 中文文档，文件名中的 `__` 表示路径分隔符（`cli__publishing.md` → `/docs/cli/publishing/`） |
-| `src/docs/` | 把 `docs/*.md` 渲染成静态页面的 Vite 插件，逐页生成 `/docs/<slug>/index.html` |
-| `scripts/` | 同步上游英文文档的辅助脚本 |
+| 路径          | 说明                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| `index.html`  | 落地页（Tailwind v4，入口 `src/landing/main.ts`）                                          |
+| `src/styles/` | 落地页与文档的样式                                                                         |
+| `docs/*.md`   | 中文文档，文件名中的 `__` 表示路径分隔符（`cli__publishing.md` → `/docs/cli/publishing/`） |
+| `src/docs/`   | 把 `docs/*.md` 渲染成静态页面的 Vite 插件，逐页生成 `/docs/<slug>/index.html`              |
+| `scripts/`    | 同步上游英文文档的辅助脚本                                                                 |
 
 文档译自 [surge.sh/docs](https://surge.sh/docs/)，每个页面底部链接到对应原文。
 
