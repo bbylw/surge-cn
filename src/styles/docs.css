@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #0f0f0e;
   --surface: #171716;
   --surface-2: #1d1d1b;
@@ -9,7 +10,10 @@
   --faint: #8b8880;
   --accent: #e07a5f;
   --accent-soft: #f2a68a;
+  --accent-deep: #c25a3f;
   --sage: #81b29a;
+  --scrollbar-thumb: #3a3935;
+  --scrollbar-thumb-hover: #57534d;
   --radius: 10px;
   --topbar: 56px;
 }
@@ -65,6 +69,51 @@ a {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* Keep the frame quiet; only the thumb gains contrast on hover. */
+html {
+  scrollbar-gutter: stable;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  min-width: 48px;
+  min-height: 48px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: var(--scrollbar-thumb);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--accent-deep);
 }
 
 /* Top bar */
@@ -143,15 +192,25 @@ a {
   overflow-y: auto;
   padding: 32px 8px 48px 0;
   font-size: 14px;
+  scrollbar-gutter: stable;
 }
 
-.doc-sidebar::-webkit-scrollbar {
-  width: 6px;
+@supports not selector(::-webkit-scrollbar) {
+  .doc-sidebar,
+  .doc-toc {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
 }
 
-.doc-sidebar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
+.doc-sidebar::-webkit-scrollbar,
+.doc-toc::-webkit-scrollbar {
+  width: 8px;
+}
+
+.doc-sidebar::-webkit-scrollbar-thumb,
+.doc-toc::-webkit-scrollbar-thumb {
+  border-width: 2px;
 }
 
 .doc-nav-group {
@@ -242,8 +301,7 @@ a {
   padding: 40px 6px 24px 0;
   font-size: 13px;
   display: none;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+  scrollbar-gutter: stable;
 }
 
 .doc-toc-title {
