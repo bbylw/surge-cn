@@ -1,0 +1,59 @@
+import { ALL_SLUGS } from './nav'
+import { docExists, renderDocPage } from './render'
+
+function outFile(slug: string): string {
+  return slug ? `docs/${slug}/index.html` : 'docs/index.html'
+}
+
+function slugFromUrl(url: string): string {
+  const pathname = url.split('?')[0].split('#')[0]
+  const rest = pathname.replace(/^\/docs\/?/, '').replace(/\/$/, '')
+  if (pathname === '/docs/overview' || pathname === '/docs/overview/') return ''
+  return rest
+}
+
+/**
+ * Serves the translated docs in `vp dev` and emits one static HTML file per page
+ * at build time, so every doc page is a real URL.
+ */
+export function docsPlugin() {
+  return {
+    name: 'surge-docs',
+    enforce: 'pre' as const,
+    configureServer(server: { middlewares: { use: (fn: unknown) => void } }) {
+      server.middlewares.use((req: any, res: any, next: () => void) => {
+        const url: string = req.url ?? ''
+        const pathname = url.split('?')[0]
+        if (pathname !== '/docs' && !pathname.startsWith('/docs/')) return next()
+
+        const slug = slugFromUrl(pathname)
+        if (!docExists(slug)) return next()
+        if (!pathname.endsWith('/') && !pathname.endsWith('.html')) {
+          res.statusCode = 301
+          res.setHeader('Location', `${pathname}/${url.includes('?') ? url.slice(url.indexOf('?')) : ''}`)
+          res.end()
+          return
+        }
+
+        try {
+          res.setHeader('Content-Type', 'text/html; charset=utf-8')
+          res.end(renderDocPage(slug))
+        } catch (error) {
+          next()
+          server.config?.logger?.error(String(error))
+        }
+      })
+    },
+    generateBundle(this: any) {
+      const slugs = ['', ...ALL_SLUGS]
+      for (const slug of slugs) {
+        if (!docExists(slug)) continue
+        this.emitFile({
+          type: 'asset',
+          fileName: outFile(slug),
+          source: renderDocPage(slug),
+        })
+      }
+    },
+  }
+}

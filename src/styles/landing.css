@@ -1,0 +1,83 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink-950: #0f0f0e;
+  --color-ink-900: #171716;
+  --color-ink-800: #21211f;
+  --color-ink-700: #2e2e2b;
+  --color-ink-600: #444440;
+  --color-ink-500: #73726c;
+  --color-ink-400: #a8a29e;
+  --color-ink-300: #d6d3ce;
+  --color-ink-200: #e7e5e0;
+  --color-ink-100: #f5f3ee;
+  --color-ink-50: #faf9f5;
+
+  --color-accent: #e07a5f;
+  --color-accent-soft: #f2a68a;
+  --color-accent-deep: #c25a3f;
+  --color-sage: #81b29a;
+  --color-sage-soft: #a3c9b6;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-serif: 'Instrument Serif', serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --tracking-tighter: -0.04em;
+  --tracking-tight: -0.02em;
+
+  --animate-fade-up: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-fade-in: fadeIn 1s ease-out forwards;
+  --animate-shimmer: shimmer 3s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-marquee: marquee 30s linear infinite;
+}
+
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
