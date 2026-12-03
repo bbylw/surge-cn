@@ -41,7 +41,9 @@
         display: grid;
         place-items: center;
         padding: 32px;
-        background: var(--bg);
+        background:
+          radial-gradient(600px circle at 50% 38%, rgba(224, 122, 95, 0.09), transparent 65%),
+          var(--bg);
         color: var(--text);
         font-family:
           "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
@@ -52,6 +54,36 @@
       main {
         max-width: 520px;
         text-align: center;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 36px;
+        padding: 0;
+        border: 0;
+        color: var(--text);
+        font-size: 18px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+      }
+
+      .brand:hover {
+        border-color: transparent;
+        color: var(--text);
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        background: var(--accent);
+        color: #0f0f0e;
+        font-size: 14px;
+        font-weight: 700;
       }
 
       .code {
@@ -120,6 +152,9 @@
   </head>
   <body>
     <main>
+      <a class="brand" href="/" aria-label="Surge 中文站首页"
+        ><span class="brand-mark" aria-hidden="true">S</span>surge</a
+      >
       <p class="code">404</p>
       <h1>这个页面不存在</h1>
       <p>链接可能已经失效，或者地址输入有误。你可以回到首页，或在文档里继续查找。</p>

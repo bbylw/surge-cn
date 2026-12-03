@@ -355,17 +355,19 @@
     </div>
 
     <!-- Hero Section -->
-    <section class="relative pt-32 pb-24 px-6 lg:px-10 overflow-hidden">
+    <section
+      class="relative pt-24 md:pt-32 pb-16 md:pb-20 lg:min-h-[calc(100vh-64px)] lg:flex lg:items-center px-6 lg:px-10 overflow-hidden"
+    >
       <div class="gradient-mesh bg-accent" style="top: -200px; right: -100px"></div>
       <div class="gradient-mesh bg-sage" style="bottom: -200px; left: -200px; opacity: 0.1"></div>
 
       <div class="relative max-w-[1400px] mx-auto">
-        <div class="grid lg:grid-cols-12 gap-12 items-start pt-12">
+        <div class="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           <!-- Left: Headline -->
-          <div class="lg:col-span-7 space-y-8">
+          <div class="lg:col-span-7 space-y-7">
             <div class="reveal">
               <div
-                class="inline-flex items-center gap-2 px-3 py-1.5 border border-white/10 rounded-full text-xs text-ink-400 font-medium"
+                class="inline-flex items-center gap-2 px-3 py-1.5 border border-white/10 rounded-full text-xs text-ink-300 font-medium"
               >
                 <span class="w-1.5 h-1.5 rounded-full bg-sage animate-pulse"></span>
                 全球 10 个地区 · 1,400 万+ 部署 · 免费自定义域名
@@ -374,7 +376,7 @@
 
             <div class="space-y-6">
               <h1
-                class="reveal font-display font-medium text-[clamp(2.5rem,6vw,5.5rem)] leading-[0.95] tracking-tighter"
+                class="reveal font-display font-medium text-[clamp(2.6rem,5.6vw,5rem)] leading-[1.06] lg:leading-[1.02] tracking-tighter text-balance"
               >
                 用一条命令
                 <br />
@@ -382,16 +384,16 @@
                 你的静态网站
               </h1>
 
-              <p class="reveal text-lg text-ink-400 max-w-xl leading-relaxed">
+              <p class="reveal text-base md:text-lg text-ink-400 max-w-xl leading-relaxed">
                 Surge 是为前端开发者打造的静态网站发布工具。
                 免费、快速、全球 CDN。从命令行到上线，只需几秒钟。
               </p>
             </div>
 
-            <div class="reveal flex flex-wrap items-center gap-4 pt-2">
+            <div class="reveal flex flex-wrap items-center gap-4 pt-1">
               <a
                 href="#quickstart"
-                class="group inline-flex items-center gap-2 px-6 py-3.5 bg-accent hover:bg-accent-soft text-ink-950 font-medium rounded-md transition-all hover:-translate-y-0.5"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-accent hover:bg-accent-soft text-ink-950 font-medium rounded-md transition-all hover:-translate-y-0.5"
               >
                 立即开始
               </a>
@@ -404,7 +406,9 @@
             </div>
 
             <!-- Stats -->
-            <div class="reveal flex items-center gap-8 pt-8 border-t border-white/[0.06]">
+            <div
+              class="reveal flex items-center gap-7 sm:gap-10 pt-7 border-t border-white/[0.06] max-w-xl"
+            >
               <div>
                 <div class="font-display text-3xl font-medium number-display text-ink-100">
                   10<span class="text-accent">+</span>
@@ -579,10 +583,10 @@
     </div>
 
     <!-- Features Section -->
-    <section id="features" class="py-28 px-6 lg:px-10 relative">
+    <section id="features" class="py-20 md:py-28 px-6 lg:px-10 relative">
       <div class="max-w-[1400px] mx-auto">
         <!-- Section Header -->
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12 md:mb-16">
           <div class="space-y-4 max-w-xl reveal">
             <div class="text-sm text-accent font-medium tracking-wider uppercase">功能特性</div>
             <h2 class="font-display text-4xl md:text-5xl font-medium tracking-tight leading-[1.1]">
@@ -602,6 +606,11 @@
           <div
             class="md:col-span-2 lg:col-span-3 spotlight-card group p-8 bg-ink-900/50 border border-white/[0.06] rounded-2xl hover:border-white/[0.12] transition-all"
           >
+            <a
+              href="/docs/cli/publishing/"
+              aria-label="了解 Surge 的发布流程"
+              class="absolute inset-0 z-[2] rounded-2xl"
+            ></a>
             <div class="flex items-start justify-between mb-8">
               <div class="w-12 h-12 bg-accent/10 rounded-xl flex items-center justify-center">
                 <svg
@@ -637,6 +646,11 @@
           <div
             class="md:col-span-2 lg:col-span-2 spotlight-card group p-8 bg-ink-900/50 border border-white/[0.06] rounded-2xl hover:border-white/[0.12] transition-all"
           >
+            <a
+              href="/docs/platform/plans/"
+              aria-label="查看 Surge 套餐"
+              class="absolute inset-0 z-[2] rounded-2xl"
+            ></a>
             <div class="flex items-start justify-between mb-6">
               <div class="w-10 h-10 bg-sage/10 rounded-lg flex items-center justify-center">
                 <svg
@@ -665,6 +679,11 @@
           <div
             class="md:col-span-2 lg:col-span-1 spotlight-card group p-8 bg-ink-900/50 border border-white/[0.06] rounded-2xl hover:border-white/[0.12] transition-all flex flex-col"
           >
+            <a
+              href="/docs/platform/cdn/"
+              aria-label="了解全球 CDN 节点"
+              class="absolute inset-0 z-[2] rounded-2xl"
+            ></a>
             <div class="flex items-start justify-between mb-6">
               <span class="text-xs text-ink-600 font-mono">03</span>
             </div>
@@ -680,6 +699,11 @@
           <div
             class="md:col-span-2 lg:col-span-1 spotlight-card group p-8 bg-ink-900/50 border border-white/[0.06] rounded-2xl hover:border-white/[0.12] transition-all flex flex-col"
           >
+            <a
+              href="/docs/api/"
+              aria-label="查看 API 文档"
+              class="absolute inset-0 z-[2] rounded-2xl"
+            ></a>
             <div class="flex items-start justify-between mb-6">
               <span class="text-xs text-ink-600 font-mono">04</span>
             </div>
@@ -693,6 +717,11 @@
           <div
             class="md:col-span-2 lg:col-span-2 spotlight-card group p-8 bg-ink-900/50 border border-white/[0.06] rounded-2xl hover:border-white/[0.12] transition-all"
           >
+            <a
+              href="/docs/platform/ssl/"
+              aria-label="了解自动 HTTPS"
+              class="absolute inset-0 z-[2] rounded-2xl"
+            ></a>
             <div class="flex items-start justify-between mb-6">
               <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center">
                 <svg
@@ -721,6 +750,11 @@
           <div
             class="md:col-span-4 lg:col-span-3 spotlight-card group p-8 bg-gradient-to-br from-accent/5 to-transparent border border-accent/10 rounded-2xl hover:border-accent/20 transition-all"
           >
+            <a
+              href="/docs/guides/github-actions/"
+              aria-label="查看 CI/CD 指南"
+              class="absolute inset-0 z-[2] rounded-2xl"
+            ></a>
             <div class="flex items-start justify-between mb-6">
               <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center">
                 <svg
@@ -766,7 +800,10 @@
     </section>
 
     <!-- Quick Start Section -->
-    <section id="quickstart" class="py-28 px-6 lg:px-10 relative border-t border-white/[0.06]">
+    <section
+      id="quickstart"
+      class="py-20 md:py-28 px-6 lg:px-10 relative border-t border-white/[0.06]"
+    >
       <div class="max-w-[1400px] mx-auto">
         <div class="grid lg:grid-cols-12 gap-16">
           <!-- Left: Steps -->
@@ -975,10 +1012,10 @@
     </section>
 
     <!-- Docs Section -->
-    <section id="docs" class="py-28 px-6 lg:px-10 relative border-t border-white/[0.06]">
+    <section id="docs" class="py-20 md:py-28 px-6 lg:px-10 relative border-t border-white/[0.06]">
       <div class="max-w-[1400px] mx-auto">
         <!-- Section Header -->
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12 md:mb-16">
           <div class="space-y-4 max-w-xl reveal">
             <div class="text-sm text-accent font-medium tracking-wider uppercase">文档</div>
             <h2 class="font-display text-4xl md:text-5xl font-medium tracking-tight leading-[1.1]">
@@ -1001,11 +1038,11 @@
             <div class="text-xs text-accent font-medium tracking-wider uppercase mb-4">
               入门基础
             </div>
-            <ul class="space-y-3">
+            <ul class="space-y-1.5">
               <li>
                 <a
                   href="/docs/getting-started/"
-                  class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
+                  class="flex items-center -mx-2 px-2 py-1.5 rounded-md text-ink-200 hover:text-accent hover:bg-white/[0.035] transition-colors"
                 >
                   <span>Surge 入门指南</span>
                 </a>
@@ -1013,7 +1050,7 @@
               <li>
                 <a
                   href="/docs/platform/custom-domains/"
-                  class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
+                  class="flex items-center -mx-2 px-2 py-1.5 rounded-md text-ink-200 hover:text-accent hover:bg-white/[0.035] transition-colors"
                 >
                   <span>添加自定义域名</span>
                 </a>
@@ -1021,7 +1058,7 @@
               <li>
                 <a
                   href="/docs/cli/publishing/"
-                  class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
+                  class="flex items-center -mx-2 px-2 py-1.5 rounded-md text-ink-200 hover:text-accent hover:bg-white/[0.035] transition-colors"
                 >
                   <span>记住域名</span>
                 </a>
@@ -1029,7 +1066,7 @@
               <li>
                 <a
                   href="/docs/cli/reference/"
-                  class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
+                  class="flex items-center -mx-2 px-2 py-1.5 rounded-md text-ink-200 hover:text-accent hover:bg-white/[0.035] transition-colors"
                 >
                   <span>列出所有项目</span>
                 </a>
@@ -1037,7 +1074,7 @@
               <li>
                 <a
                   href="/docs/cli/reference/"
-                  class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
+                  class="flex items-center -mx-2 px-2 py-1.5 rounded-md text-ink-200 hover:text-accent hover:bg-white/[0.035] transition-colors"
                 >
                   <span>删除项目</span>
                 </a>
@@ -1045,7 +1082,7 @@
               <li>
                 <a
                   href="/docs/cli/teams/"
-                  class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
+                  class="flex items-center -mx-2 px-2 py-1.5 rounded-md text-ink-200 hover:text-accent hover:bg-white/[0.035] transition-colors"
                 >
                   <span>添加协作者</span>
                 </a>
@@ -1056,7 +1093,7 @@
           <!-- Category 2: Advanced -->
           <div class="bg-ink-950 p-8 hover:bg-ink-900/50 transition-colors group">
             <div class="text-xs text-sage font-medium tracking-wider uppercase mb-4">高级配置</div>
-            <ul class="space-y-3">
+            <ul class="space-y-1.5">
               <li>
                 <a
                   href="/docs/platform/custom-404/"
@@ -1113,7 +1150,7 @@
             <div class="text-xs text-accent-soft font-medium tracking-wider uppercase mb-4">
               性能与安全
             </div>
-            <ul class="space-y-3">
+            <ul class="space-y-1.5">
               <li>
                 <a
                   href="/docs/platform/clean-urls/"
@@ -1180,11 +1217,11 @@
             <div class="text-xs text-accent font-medium tracking-wider uppercase mb-4">
               Surge Plus & 集成
             </div>
-            <ul class="space-y-3">
+            <ul class="space-y-1.5">
               <li>
                 <a
                   href="/docs/platform/plans/"
-                  class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
+                  class="flex items-center -mx-2 px-2 py-1.5 rounded-md text-ink-200 hover:text-accent hover:bg-white/[0.035] transition-colors"
                 >
                   <span>升级 Surge Plus</span>
                 </a>
@@ -1192,7 +1229,7 @@
               <li>
                 <a
                   href="/docs/platform/auth/"
-                  class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
+                  class="flex items-center -mx-2 px-2 py-1.5 rounded-md text-ink-200 hover:text-accent hover:bg-white/[0.035] transition-colors"
                 >
                   <span>密码保护</span>
                 </a>
@@ -1200,7 +1237,7 @@
               <li>
                 <a
                   href="/docs/guides/github-actions/"
-                  class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
+                  class="flex items-center -mx-2 px-2 py-1.5 rounded-md text-ink-200 hover:text-accent hover:bg-white/[0.035] transition-colors"
                 >
                   <span>Git Hooks 持续部署</span>
                 </a>
@@ -1208,7 +1245,7 @@
               <li>
                 <a
                   href="/docs/guides/github-actions/"
-                  class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
+                  class="flex items-center -mx-2 px-2 py-1.5 rounded-md text-ink-200 hover:text-accent hover:bg-white/[0.035] transition-colors"
                 >
                   <span>GitHub Actions</span>
                 </a>
@@ -1216,7 +1253,7 @@
               <li>
                 <a
                   href="/docs/guides/"
-                  class="flex items-center justify-between text-ink-200 hover:text-accent transition-colors group/link"
+                  class="flex items-center -mx-2 px-2 py-1.5 rounded-md text-ink-200 hover:text-accent hover:bg-white/[0.035] transition-colors"
                 >
                   <span>全部指南</span>
                 </a>
@@ -1240,7 +1277,7 @@
     </section>
 
     <!-- About Section -->
-    <section id="about" class="py-28 px-6 lg:px-10 relative border-t border-white/[0.06]">
+    <section id="about" class="py-20 md:py-28 px-6 lg:px-10 relative border-t border-white/[0.06]">
       <div class="max-w-[1400px] mx-auto">
         <div class="grid lg:grid-cols-12 gap-16 items-start">
           <div class="lg:col-span-5 reveal">
@@ -1294,7 +1331,7 @@
     </section>
 
     <!-- CTA Section -->
-    <section class="py-28 px-6 lg:px-10 relative overflow-hidden">
+    <section class="py-20 md:py-28 px-6 lg:px-10 relative overflow-hidden">
       <div
         class="gradient-mesh bg-accent"
         style="top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.08"

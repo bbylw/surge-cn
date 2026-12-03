@@ -5,15 +5,29 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 if (!reduceMotion) {
   new Lenis({
     autoRaf: true,
-    anchors: { offset: -96 },
+    anchors: { offset: -76 },
   });
 }
 
+// Mobile page picker.
+const pageSelect = document.querySelector<HTMLSelectElement>(".doc-mobile-select");
+pageSelect?.addEventListener("change", () => {
+  if (pageSelect.value) window.location.href = pageSelect.value;
+});
+
+// Close the mobile table of contents after choosing a section.
+const mobileToc = document.querySelector<HTMLDetailsElement>(".doc-mobile-toc");
+mobileToc?.addEventListener("click", (event) => {
+  if ((event.target as Element).closest("a")) mobileToc.open = false;
+});
+
 // Highlight the table-of-contents entry for the section in view.
-const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>(".doc-toc a"));
+const tocLinks = Array.from(
+  document.querySelectorAll<HTMLAnchorElement>(".doc-toc a, .doc-mobile-toc a"),
+);
 
 if (tocLinks.length) {
-  const linksByHeading = new Map<Element, HTMLAnchorElement>();
+  const linksByHeading = new Map<Element, HTMLAnchorElement[]>();
   for (const link of tocLinks) {
     const raw = link.hash.slice(1);
     let heading = document.getElementById(raw);
@@ -24,7 +38,10 @@ if (tocLinks.length) {
         heading = null;
       }
     }
-    if (heading) linksByHeading.set(heading, link);
+    if (!heading) continue;
+    const entries = linksByHeading.get(heading) ?? [];
+    entries.push(link);
+    linksByHeading.set(heading, entries);
   }
 
   const setActive = (active: HTMLAnchorElement | undefined) => {
@@ -33,12 +50,13 @@ if (tocLinks.length) {
 
   const headings = Array.from(linksByHeading.keys());
   const update = () => {
-    let active: HTMLAnchorElement | undefined = tocLinks[0];
+    let activeLinks: HTMLAnchorElement[] = linksByHeading.get(headings[0]) ?? [];
     for (const heading of headings) {
       if (heading.getBoundingClientRect().top > 120) break;
-      active = linksByHeading.get(heading);
+      activeLinks = linksByHeading.get(heading) ?? activeLinks;
     }
-    setActive(active);
+    setActive(undefined);
+    for (const link of activeLinks) link.classList.add("is-active");
   };
 
   let ticking = false;

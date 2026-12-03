@@ -180,7 +180,19 @@ function href(slug: string): string {
 }
 
 function renderSidebar(active: string): string {
-  return NAV.map((section) => {
+  const options = NAV.map((section) => {
+    const items = section.items
+      .filter((slug) => docExists(slug))
+      .map((slug) => {
+        const meta = readDocMeta(slug);
+        const selected = slug === active ? " selected" : "";
+        return `<option value="${href(slug)}"${selected}>${escapeHtml(meta.navTitle)}</option>`;
+      })
+      .join("");
+    return `<optgroup label="${escapeHtml(section.title)}">${items}</optgroup>`;
+  }).join("");
+
+  const groups = NAV.map((section) => {
     const items = section.items
       .filter((slug) => docExists(slug))
       .map((slug) => {
@@ -190,8 +202,11 @@ function renderSidebar(active: string): string {
       })
       .join("\n");
     if (!items) return "";
-    return `<div class="doc-nav-group"><div class="doc-nav-title">${escapeHtml(section.title)}</div><ul>${items}</ul></div>`;
+    const isOpen = true;
+    return `<details class="doc-nav-group"${isOpen ? " open" : ""}><summary class="doc-nav-title">${escapeHtml(section.title)}</summary><ul>${items}</ul></details>`;
   }).join("\n");
+
+  return `<select class="doc-mobile-select" aria-label="选择文档页面">${options}</select><div class="doc-nav-groups">${groups}</div>`;
 }
 
 function escapeHtml(text: string): string {
@@ -227,14 +242,19 @@ export function renderDocPage(slug: string, scriptSrc = "/src/docs/client.ts"): 
     (heading) => heading.level === 2 || heading.level === 3,
   );
 
+  const tocItems = headings
+    .map(
+      (heading) =>
+        `<li class="toc-level-${heading.level}"><a href="#${heading.id}">${escapeHtml(heading.text)}</a></li>`,
+    )
+    .join("");
   const toc =
     headings.length > 1
-      ? `<aside class="doc-toc" aria-label="本页目录"><div class="doc-toc-title">本页目录</div><ul>${headings
-          .map(
-            (heading) =>
-              `<li class="toc-level-${heading.level}"><a href="#${heading.id}">${escapeHtml(heading.text)}</a></li>`,
-          )
-          .join("")}</ul></aside>`
+      ? `<aside class="doc-toc" aria-label="本页目录"><div class="doc-toc-title">本页目录</div><ul>${tocItems}</ul></aside>`
+      : "";
+  const mobileToc =
+    headings.length > 1
+      ? `<details class="doc-mobile-toc"><summary>本页目录<span>${headings.length}</span></summary><ul>${tocItems}</ul></details>`
       : "";
 
   const css = fs.readFileSync(FONTS_CSS, "utf8") + fs.readFileSync(DOC_CSS, "utf8");
@@ -278,6 +298,7 @@ export function renderDocPage(slug: string, scriptSrc = "/src/docs/client.ts"): 
 <div class="doc-shell">
   <aside class="doc-sidebar" aria-label="文档导航">${renderSidebar(slug)}</aside>
   <main class="doc-main">
+    ${mobileToc}
     <article class="markdown">${bodyHtml}</article>
     ${renderPager(slug)}
     <footer class="doc-footer">
